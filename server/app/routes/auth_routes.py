@@ -1,5 +1,4 @@
 from fastapi import APIRouter, HTTPException
-# from streamlit import user
 from app.config.database import db
 from app.schemas.user_schema import TPOSignup, LoginSchema
 from app.utils.security import hash_password, verify_password
@@ -40,7 +39,7 @@ def tpo_signup(user: TPOSignup):
 
 
 # -------------------------------
-# ✅ LOGIN (FIXED + ROBUST)
+# ✅ LOGIN (FINAL PERFECT FIX)
 # -------------------------------
 @router.post("/login")
 def login(user: LoginSchema):
@@ -48,7 +47,7 @@ def login(user: LoginSchema):
     user_doc = None
     role = None
 
-    # 🔍 CHECK USERS
+    # 🔍 CHECK USERS (TPO)
     user_doc = db["users"].find_one({"email": user.email})
     if user_doc:
         role = "TPO"
@@ -70,26 +69,14 @@ def login(user: LoginSchema):
 
     stored_password = user_doc.get("password")
 
-    print("LOGIN EMAIL:", user.email)
-    print("STORED HASH:", stored_password)
-
     try:
         if stored_password and stored_password.startswith("$2"):
-            # hashed password
-            is_match = verify_password(user.password, stored_password)
-            print("PASSWORD MATCH:", is_match)
-
-            if not is_match:
+            if not verify_password(user.password, stored_password):
                 raise HTTPException(status_code=400, detail="Invalid credentials")
-
         else:
-            # plain password
-            print("PLAIN PASSWORD CHECK")
             if user.password != stored_password:
                 raise HTTPException(status_code=400, detail="Invalid credentials")
-
-    except Exception as e:
-        print("ERROR:", str(e))
+    except Exception:
         raise HTTPException(status_code=400, detail="Invalid credentials")
 
     # 🎯 CREATE TOKEN
@@ -98,18 +85,24 @@ def login(user: LoginSchema):
         "role": role
     })
 
+    # ✅ ROLE-BASED NAME FIX (MOST IMPORTANT)
+    name = None
+
+    if role == "FACULTY":
+        name = user_doc.get("name")
+    elif role == "STUDENT":
+        name = user_doc.get("full_name")
+    elif role == "TPO":
+        name = user_doc.get("profile", {}).get("full_name")
+
+    # ✅ FINAL RESPONSE
     return {
         "access_token": token,
         "token_type": "bearer",
         "role": role,
         "student_id": str(user_doc["_id"]),
-<<<<<<< HEAD
-        #"name": user_doc.get("full_name") or user_doc.get("profile", {}).get("full_name"),
-        "name": user_doc.get("name") or user_doc.get("full_name") or user_doc.get("profile", {}).get("full_name"),
-        "department": user_doc.get("department")   # ✅ FIXED
-=======
-        "name": user_doc.get("full_name") or user_doc.get("profile", {}).get("full_name")
->>>>>>> 1128f544807103466a5362f40fb7dd72549680f3
+        "name": name,
+        "department": user_doc.get("department")
     }
 
 

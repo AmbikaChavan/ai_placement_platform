@@ -4,7 +4,7 @@ function TPOViewNotifications() {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/notifications")   // ✅ correct URL
+    fetch("http://127.0.0.1:8000/tpo/notifications")   // ✅ correct URL
       .then(res => res.json())
       .then(data => setNotifications(data))
       .catch(err => console.error(err));

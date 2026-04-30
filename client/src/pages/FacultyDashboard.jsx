@@ -17,13 +17,14 @@ export default function FacultyDashboard() {
   const [loading, setLoading]         = useState(true);
 
   const facultyBranch   = localStorage.getItem("department") || "CSE";
+  /*const facultyName     = localStorage.getItem("name") || localStorage.getItem("full_name") || "Faculty";*/
   const facultyName = 
   localStorage.getItem("name") ||
   localStorage.getItem("full_name") ||
   "Faculty";
+
   const safeFacultyName = facultyName === "null" || !facultyName ? "Faculty" : facultyName;
-  
-  const facultyInitials = safeFacultyName.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  const facultyInitials = facultyName.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
 
   const ALL_SUBJECTS = [
     "DBMS","OS","CN","OOPS","SQL",
@@ -56,6 +57,7 @@ export default function FacultyDashboard() {
       question?.topic,
       question?.section,
     ];
+
     for (const raw of candidates) {
       if (!raw) continue;
       const lower = raw.toLowerCase().trim();
@@ -165,8 +167,8 @@ export default function FacultyDashboard() {
     };
   });
 
-  const attempted = subjects.filter(s => s.attempts > 0);
-  const weakAreas = [...attempted].sort((a, b) => a.score - b.score).slice(0, 4);
+  const attempted  = subjects.filter(s => s.attempts > 0);
+  const weakAreas  = [...attempted].sort((a, b) => a.score - b.score).slice(0, 4);
 
   const recentSessions = [...branchAttempts]
     .sort((a, b) => new Date(b.attempt_time) - new Date(a.attempt_time))
@@ -332,8 +334,7 @@ export default function FacultyDashboard() {
         {/* RECENT SESSIONS */}
         <div style={{
           background: "#fff", borderRadius: 12, padding: "1rem",
-          marginTop: 20, border: "1.5px solid #1a5c35",
-          boxShadow: "0 2px 8px rgba(26,92,53,0.12)"
+          marginTop: 20, border: "1.5px solid #1a5c35", boxShadow: "0 2px 8px rgba(26,92,53,0.12)"
         }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: "#6b8577", marginBottom: 10, letterSpacing: ".08em" }}>
             RECENT MOCK INTERVIEW SESSIONS
@@ -376,8 +377,7 @@ export default function FacultyDashboard() {
         {/* TOP STUDENTS */}
         <div style={{
           background: "#fff", borderRadius: 12, padding: "1rem",
-          marginTop: 20, border: "1.5px solid #1a5c35",
-          boxShadow: "0 2px 8px rgba(26,92,53,0.12)"
+          marginTop: 20, border: "1.5px solid #1a5c35", boxShadow: "0 2px 8px rgba(26,92,53,0.12)"
         }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: "#6b8577", marginBottom: 10, letterSpacing: ".08em" }}>
             TOP STUDENTS — {facultyBranch}

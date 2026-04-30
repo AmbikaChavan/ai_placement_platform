@@ -6,8 +6,8 @@ from app.config.database import (
     aptitude_questions, aptitude_attempts
 )
 
-router = APIRouter(prefix="/api/faculty", tags=["Faculty"])
-
+#router = APIRouter(prefix="/api/faculty", tags=["Faculty"])
+router = APIRouter(tags=["Faculty"])
 
 # ✅ GET STUDENTS
 @router.get("/students")
